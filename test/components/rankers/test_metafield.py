@@ -173,6 +173,19 @@ class TestMetaFieldRanker:
                 in caplog.text
             )
 
+    def test_date_overflow_falls_back_to_string_sort(self, caplog):
+        ranker = MetaFieldRanker(meta_field="published", meta_value_type="date")
+        documents = [
+            Document(id="epoch", meta={"published": "1704067200000"}),
+            Document(id="iso", meta={"published": "2023-12-31"}),
+        ]
+
+        with caplog.at_level(logging.WARNING):
+            result = ranker.run(documents=documents)
+
+        assert [doc.id for doc in result["documents"]] == ["iso", "epoch"]
+        assert "OverflowError" in caplog.text
+
     def test_warning_meta_value_type_not_all_strings(self, caplog):
         ranker = MetaFieldRanker(meta_field="rating", meta_value_type="float")
         docs_before = [
