@@ -1,0 +1,4 @@
+fixes:
+  - |
+    ``MetaFieldRanker`` now warns and falls back to string sorting when parsing a date raises
+    ``OverflowError``, for example with a millisecond timestamp stored as a string.
